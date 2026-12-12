@@ -504,16 +504,80 @@ if want("fig-after.png"):
 # ---------------------------------------------------------------- a day
 if want("fig-day.png"):
     im, d = canvas(580, 1100)
-    rows = [("毎朝 9:00", "今日やることを Teams に届ける", "期限切れ・今日の期限・今週の期限"),
-            ("投稿・会議のたび", "タスク・ページ・勤怠を SharePoint に書く", "担当や期限が不明なものは、カードで確認する"),
-            ("1 時間ごと", "SharePoint のホームを組み立て直す", "新着・目的別・これからの予定"),
-            ("1 日 1 回", "サイト全体を見直す", "タイトルの修正・統合・アーカイブ"),
-            ("毎週 金曜", "1 週間の振り返りを届ける", "終わったこと・残ったこと")]
+    rows = [("毎朝 9:00", "今日やることを Teams に届ける"),
+            ("投稿・会議のたび", "タスク・ページ・勤怠を SharePoint に反映する"),
+            ("1 時間ごと", "SharePoint のホームを更新する"),
+            ("1 日 1 回", "サイト全体を見直す"),
+            ("毎週 金曜", "1 週間の振り返りを Teams に届ける")]
     line(d, [(330, 60), (330, 500)], rule, 3)
-    for i, (w, a, b) in enumerate(rows):
+    for i, (w, a) in enumerate(rows):
         y = 60 + i * 110
-        d.ellipse((319 * S, (y - 11) * S, 341 * S, (y + 11) * S), fill=teal)
-        bold(d, 296, y, w, 25, teal, "rm")
-        bold(d, 376, y - 4, a, 28, ink, "lm")
-        txt(d, 376, y + 36, b, 21, muted, "lm")
+        d.ellipse((308 * S, (y - 22) * S, 352 * S, (y + 22) * S), fill=teal)
+        bold(d, 330, y - 1, str(i + 1), 26, white, "mm")
+        bold(d, 286, y, w, 25, teal, "rm")
+        bold(d, 386, y, a, 28, ink, "lm")
     save(im, "fig-day.png")
+
+
+def teams_card(d, x, y, w, h, time):
+    """A Teams message from the bot with an empty card; returns the card's inner origin."""
+    rect(d, x, y, 44, 44, teal, None, radius=8)
+    d.ellipse(((x + 11) * S, (y + 16) * S, (x + 19) * S, (y + 24) * S), fill=white)
+    d.ellipse(((x + 25) * S, (y + 16) * S, (x + 33) * S, (y + 24) * S), fill=white)
+    bold(d, x + 60, y + 8, "AI業務マネージャー", 22)
+    txt(d, x + 290, y + 11, time, 19, muted)
+    rect(d, x + 60, y + 54, w, h, white, rule, 2, 8)
+    return x + 88, y + 78
+
+
+def tiles(d, x, y, items, tw=200):
+    for i, (label, n, col) in enumerate(items):
+        tx = x + i * (tw + 16)
+        rect(d, tx, y, tw, 96, amber_pale if col == amber else light, None)
+        bold(d, tx + 20, y + 14, str(n), 38, col)
+        txt(d, tx + 20 + 26 * len(str(n)) + 8, y + 32, "件", 20, col)
+        txt(d, tx + 20, y + 64, label, 19, ink)
+
+
+if want("fig-step1.png"):
+    im, d = canvas(470, 1100)
+    cx, cy = teams_card(d, 70, 40, 900, 330, "9:00")
+    bold(d, cx, cy, "おはようございます。今日のブリーフィングです。", 24)
+    tiles(d, cx, cy + 52, [("期限切れ", 1, amber), ("今日が期限", 2, ink), ("今週が期限", 3, ink)])
+    txt(d, cx, cy + 172, "優先して進めるタスク", 19, muted)
+    for i, s in enumerate(["見積書を作る (期限 12/18)", "会議室を予約する (担当未定)"]):
+        txt(d, cx, cy + 204 + i * 38, f"{i + 1}.  {s}", 23)
+    save(im, "fig-step1.png")
+
+if want("fig-step5.png"):
+    im, d = canvas(470, 1100)
+    cx, cy = teams_card(d, 70, 40, 900, 330, "金曜")
+    bold(d, cx, cy, "今週 (12/7〜12/11) の振り返りです。", 24)
+    tiles(d, cx, cy + 52, [("完了", 5, teal), ("新規", 4, ink), ("期限切れ", 1, amber), ("来週が期限", 3, ink)], 190)
+    txt(d, cx, cy + 172, "今週完了したタスク", 19, muted)
+    for i, s in enumerate(["見積書を作る", "当番表を共有する"]):
+        check(d, cx, cy + 210 + i * 38, teal, 0.9)
+        txt(d, cx + 34, cy + 204 + i * 38, s, 23)
+    save(im, "fig-step5.png")
+
+if want("fig-step2.png"):
+    im, d = canvas(560)
+    txt(d, 250, 36, "Teams の投稿", 22, muted)
+    txt(d, 1010, 36, "SharePoint", 22, muted)
+    line(d, [(70, 74), (1490, 74)], ink)
+    rows = [("依頼", ["佐藤さん、金曜までに", "見積書をお願いします"], "タスク", "見積書を作る", "佐藤 ・ 12/18 (金)"),
+            ("共有", ["クラウドの契約を始めました。", "窓口は情報システム部です"], "ページ", "クラウド契約", "窓口: 情報システム部"),
+            ("休みの連絡", ["27日お休みください"], "勤怠", "12/27 休み", "本人がカードで確認してから記録")]
+    for i, (k, post, kind, a, b) in enumerate(rows):
+        y = 104 + i * 148
+        bold(d, 70, y + 42, k, 24, teal)
+        rect(d, 250, y, 480, 112, light, None, radius=10)
+        for j, s in enumerate(post):
+            txt(d, 274, y + 56 - 19 * len(post) + 38 * j, s, 25)
+        arrow(d, [(750, y + 56), (990, y + 56)], teal, 3)
+        rect(d, 1010, y, 480, 112, white, rule)
+        rect(d, 1010, y, 10, 112, teal, None, radius=0)
+        txt(d, 1040, y + 14, kind, 19, teal, weight=640)
+        bold(d, 1040, y + 42, a, 27)
+        txt(d, 1040, y + 80, b, 19, muted)
+    save(im, "fig-step2.png")
