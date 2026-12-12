@@ -244,42 +244,37 @@ if want("fig-arch.png"):
     txt(d, 215, 506, "カードで知らせる", 19, muted, "lm")
     save(im, "fig-arch.png")
 
-# ---------------------------------------------------------------- 5 guard
+# ---------------------------------------------------------------- 5 agent and tools
 if want("fig-guard.png"):
     im, d = canvas(560)
-    cols = [(70, "AI", "操作を提案する"), (560, "コード", "検証してから実行する"), (1050, "結果", "")]
-    for x, a, b in cols:
-        bold(d, x, 40, a, 28, teal if a == "コード" else ink)
-        txt(d, x + (70 if a == "AI" else 110), 46, b, 21, muted)
-        line(d, [(x, 90), (x + 440, 90)], ink)
+    rect(d, 70, 150, 330, 230, teal_pale, teal, 3, 14)
+    rect(d, 187, 178, 96, 70, white, teal, 3, 12)
+    d.ellipse((211 * S, 202 * S, 225 * S, 216 * S), fill=teal)
+    d.ellipse((245 * S, 202 * S, 259 * S, 216 * S), fill=teal)
+    line(d, [(215, 230), (255, 230)], teal, 3)
+    bold(d, 235, 290, "AI (エージェント)", 26, teal, "mm")
+    txt(d, 235, 332, "投稿を読んで、", 20, teal, "mm")
+    txt(d, 235, 358, "使うツールを選ぶ", 20, teal, "mm")
 
-    rect(d, 70, 130, 380, 250, white, rule)
-    txt(d, 94, 150, "操作の提案 (JSON)", 20, muted)
-    for i, s in enumerate(["ページ: クラウド契約", "を書き直す", "根拠: 投稿 m2"]):
-        txt(d, 94, 196 + i * 44, s, 26, ink, weight=600 if i < 2 else 440)
-    txt(d, 94, 336, "SharePoint は直接操作しない", 20, teal, weight=600)
+    txt(d, 600, 60, "ツール", 22, muted)
+    tools = ["ページを作る", "ページを更新する", "議事録に追記する", "勤怠を本人に確認する"]
+    for i, s in enumerate(tools):
+        y = 100 + i * 82
+        rect(d, 600, y, 400, 64, white, ink)
+        bold(d, 626, y + 32, s, 24, ink, "lm")
+    arrow(d, [(400, 235), (592, 235)], ink, 3)
+    bold(d, 496, 208, "呼び出す", 21, ink, "mm")
 
-    arrow(d, [(450, 255), (556, 255)])
-    rect(d, 560, 130, 400, 250, teal_pale, teal, 3)
-    checks = ["根拠の投稿は本当にあるか", "議事録を上書きしないか", "1 日の上限を超えないか"]
-    for i, s in enumerate(checks):
-        yy = 170 + i * 66
-        rect(d, 586, yy, 30, 30, white, teal, 2, 4)
-        line(d, [(592, yy + 15), (599, yy + 23), (610, yy + 8)], teal, 3)
-        txt(d, 632, yy - 3, s, 24, teal, weight=560)
+    rect(d, 1200, 180, 290, 170, white, ink)
+    bold(d, 1345, 245, "SharePoint", 28, ink, "mm")
+    txt(d, 1345, 290, "ページ・リスト", 20, muted, "mm")
+    arrow(d, [(1000, 265), (1192, 265)], teal, 3)
+    bold(d, 1096, 224, "内容を確認して", 20, teal, "mm")
+    bold(d, 1096, 250, "反映する", 20, teal, "mm")
 
-    outs = [(130, "検証を通過", "実行して、カードで知らせる", "72 時間は取り消せる", teal),
-            (262, "検証で不合格", "実行しない", "SharePoint は変更しない", muted),
-            (394, "人の判断が必要", "カードで本人に確認する", "完了・勤怠・あいまいなタスク", amber)]
-    for y, a, b, c, col in outs:
-        rect(d, 1050, y, 440, 112, white, rule)
-        rect(d, 1050, y, 10, 112, col, None, radius=0)
-        txt(d, 1080, y + 14, a, 19, col, weight=640)
-        bold(d, 1080, y + 42, b, 25)
-        txt(d, 1080, y + 78, c, 19, muted)
-    arrow(d, [(960, 200), (1046, 200)])
-    arrow(d, [(960, 318), (1046, 318)])
-    arrow(d, [(760, 380), (760, 450), (1046, 450)], amber)
+    arrow(d, [(800, 428), (800, 490), (235, 490), (235, 388)], amber, 3, dash=(10, 7))
+    bold(d, 520, 462, "反映できないときは、理由を返す", 21, amber, "mm")
+    txt(d, 520, 520, "AI は理由を読んで、呼び出しを直す", 20, muted, "mm")
     save(im, "fig-guard.png")
 
 # ---------------------------------------------------------------- 6 wait
