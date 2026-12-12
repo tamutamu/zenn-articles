@@ -110,41 +110,6 @@ def page(d, x, y, w, h, title, rows, hot=()):
         txt(d, x + 50, yy, s, 26, teal if i in hot else ink, weight=600 if i in hot else 440)
 
 
-# ---------------------------------------------------------------- 1 overview
-if want("fig-overview.png"):
-    im, d = canvas(600)
-    bold(d, 70, 40, "Teams", 30)
-    txt(d, 70, 84, "いつも通りに書く・話す", 22, muted)
-    bold(d, 1010, 40, "SharePoint", 30)
-    txt(d, 1010, 84, "勝手に整っていく", 22, muted)
-    line(d, [(70, 126), (500, 126)], ink)
-    line(d, [(1010, 126), (1490, 126)], ink)
-
-    posts = ["「佐藤さん、金曜までに\n　見積書をお願いします」", "「来月から、クラウドの\n　契約を始めました」", "「27日お休みください」"]
-    ys = [156, 296, 436]
-    for s, y in zip(posts, ys):
-        rect(d, 70, y, 430, 112, white, rule)
-        ls = s.split("\n")
-        for i, t in enumerate(ls):
-            txt(d, 92, y + 56 - 19 * len(ls) + 38 * i, t, 26)
-
-    rect(d, 610, 250, 300, 200, teal_pale, teal, 3)
-    bold(d, 760, 318, "AI業務", 34, teal, "mm")
-    bold(d, 760, 364, "マネージャー", 34, teal, "mm")
-    txt(d, 760, 414, "読む・判断する・整理する", 20, teal, "mm")
-    for y in ys:
-        arrow(d, [(500, y + 56), (555, y + 56), (555, 350), (604, 350)] if y != 296 else [(500, 350), (604, 350)])
-        arrow(d, [(910, 350), (955, 350), (955, y + 56), (1004, y + 56)] if y != 296 else [(910, 350), (1004, 350)])
-
-    outs = [("タスク", "見積書を作る", "佐藤 ・ 12/18 (金)"), ("ページ", "クラウド契約", "開始 2027年1月 ・ 窓口 …"), ("勤怠", "12/27 休み", "本人が確認して記録")]
-    for (k, a, b), y in zip(outs, ys):
-        rect(d, 1010, y, 480, 112, white, rule)
-        rect(d, 1010, y, 10, 112, teal, None, radius=0)
-        txt(d, 1040, y + 16, k, 20, teal, weight=600)
-        bold(d, 1040, y + 44, a, 27)
-        txt(d, 1040, y + 80, b, 20, muted)
-    save(im, "fig-overview.png")
-
 # ---------------------------------------------------------------- 2 page update
 if want("fig-page-update.png"):
     im, d = canvas(690)
@@ -370,32 +335,6 @@ if want("fig-precision.png"):
     txt(d, 70, 320, "98% → 100%", 22, ink, weight=600)
     save(im, "fig-precision.png")
 
-# ---------------------------------------------------------------- 8 models
-if want("fig-models.png"):
-    im, d = canvas(610)
-    rows = [("gpt-oss-120b", "文章を読む・書く",
-             ["タスクを拾う", "日付や期間を読む", "Bot への質問を読む", "ページを書き直す", "ホームを分類する", "サイトを見直す", "ファイルを振り分ける", "朝の要約を書く"]),
-            ("multilingual-e5-large", "意味の近さを測る", ["言い換えの重複を見つける"]),
-            ("whisper-large-v3-turbo", "音声を文字にする", ["対面・電話の会議の録音を取り込む"])]
-    y = 50
-    for n, role, uses in rows:
-        h = 250 if len(uses) > 1 else 100
-        rect(d, 70, y, 430, h, teal_pale if len(uses) > 1 else white, teal if len(uses) > 1 else ink, 3 if len(uses) > 1 else 2)
-        bold(d, 96, y + 22, n, 25, teal if len(uses) > 1 else ink)
-        txt(d, 96, y + 60, role, 20, muted)
-        arrow(d, [(500, y + h / 2), (600, y + h / 2)])
-        if len(uses) > 1:
-            for i, u in enumerate(uses):
-                cx = 610 + (i % 2) * 440
-                cy = y + (i // 2) * 64
-                rect(d, cx, cy, 420, 52, white, rule)
-                txt(d, cx + 22, cy + 26, u, 23, ink, "lm")
-        else:
-            rect(d, 610, y + 24, 860, 52, white, rule)
-            txt(d, 632, y + 50, uses[0], 23, ink, "lm")
-        y += h + 30
-    save(im, "fig-models.png")
-
 # ---------------------------------------------------------------- 9 review
 if want("fig-review.png"):
     im, d = canvas(360)
@@ -441,47 +380,138 @@ if want("fig-review.png"):
             doc(x + 220, cy, teal)
     save(im, "fig-review.png")
 
-# ---------------------------------------------------------------- 10 deploy
-if want("fig-vps.png"):
-    im, d = canvas(480)
-    rect(d, 70, 150, 300, 150, white, ink)
-    bold(d, 220, 200, "手元の PC", 26, ink, "mm")
-    txt(d, 220, 246, "Ansible で 1 コマンド", 20, muted, "mm")
-    arrow(d, [(370, 225), (500, 225)])
+# ---------------------------------------------------------------- before / after
+def person(d, cx, cy, r, col):
+    d.pieslice(((cx - 1.75 * r) * S, (cy + 1.2 * r) * S, (cx + 1.75 * r) * S, (cy + 4.6 * r) * S), 180, 360, fill=col)
+    d.ellipse(((cx - r) * S, (cy - r) * S, (cx + r) * S, (cy + r) * S), fill=col)
 
-    rect(d, 510, 50, 980, 390, None, rule, 2)
-    txt(d, 532, 66, "さくらのVPS", 21, muted)
-    rels = [("前のリリース", False), ("新しいリリース", True)]
-    for i, (n, cur) in enumerate(rels):
-        y = 120 + i * 130
-        rect(d, 560, y, 300, 90, teal_pale if cur else white, teal if cur else rule, 3 if cur else 2)
-        txt(d, 710, y + 45, n, 24, teal if cur else muted, "mm", 640 if cur else 440)
-    rect(d, 1000, 150, 200, 150, white, ink)
-    bold(d, 1100, 200, "実行中", 25, ink, "mm")
-    txt(d, 1100, 246, "systemd で常駐", 19, muted, "mm")
-    arrow(d, [(1000, 260), (930, 260), (930, 295), (866, 295)], teal, 3)
-    arrow(d, [(1000, 190), (930, 190), (930, 165), (866, 165)], muted, 2, dash=(8, 6))
-    txt(d, 1232, 176, "起動を確認できたら", 20, teal, weight=600)
-    txt(d, 1232, 208, "新しいほうに切り替え", 20, teal, weight=600)
-    txt(d, 1232, 256, "確認できなければ", 20, muted)
-    txt(d, 1232, 288, "前のリリースに戻す", 20, muted)
-    line(d, [(560, 374), (1450, 374)], rule, 1)
-    txt(d, 560, 392, "毎日 3:30 に SQLite をバックアップ ・ 会話の本文は 24 時間で消す", 20, muted)
-    save(im, "fig-vps.png")
 
-# ---------------------------------------------------------------- 11 line
-if want("fig-line.png"):
-    im, d = canvas(420)
-    cols = [("AI に任せる", ink, white, rule, ["言葉の解釈", "構成の判断", "情報の整理"]),
-            ("コードがやる", teal, teal_pale, teal, ["検証", "実行", "取り消し"]),
-            ("人が決める", amber, amber_pale, amber, ["完了にするか", "勤怠に記録するか", "あいまいなタスク"])]
-    for i, (t, col, fill, st, items) in enumerate(cols):
-        x = 70 + i * 490
-        rect(d, x, 50, 440, 320, fill, st, 3 if i else 2)
-        bold(d, x + 220, 100, t, 30, col, "mm")
-        line(d, [(x + 40, 140), (x + 400, 140)], st, 1)
-        for j, s in enumerate(items):
-            txt(d, x + 220, 190 + j * 58, s, 26, ink, "mm")
-        if i < 2:
-            arrow(d, [(x + 444, 210), (x + 486, 210)])
-    save(im, "fig-line.png")
+def check(d, x, y, col=teal, s=1.0):
+    line(d, [(x, y + 9 * s), (x + 7 * s, y + 17 * s), (x + 20 * s, y)], col, 4)
+
+
+def cross(d, x, y, col=amber, s=18):
+    line(d, [(x, y), (x + s, y + s)], col, 4)
+    line(d, [(x + s, y), (x, y + s)], col, 4)
+
+
+POSTS = [("#7C8FA0", "佐藤さん、金曜までに", "見積書をお願いします"),
+         ("#A3B1BD", "27日お休みください", None),
+         ("#5F7385", "クラウドの契約を始めました。", "窓口は情報システム部です"),
+         ("#8FA0AE", "会議室の予約、", "誰かお願いできますか")]
+
+
+def scene(after):
+    im, d = canvas(850)
+    col = teal if after else amber
+    bold(d, 70, 34, "After" if after else "Before", 44, col)
+    bold(d, 250 if after else 270, 44, "AI業務マネージャーが、自分でやる" if after else "マネージャーが読んで、手で写す", 30)
+    line(d, [(70, 104), (1490, 104)], ink)
+
+    # chat
+    rect(d, 70, 134, 540, 480, white, rule)
+    txt(d, 94, 150, "Teams のチャット", 21, muted)
+    for i, (c, a, b) in enumerate(POSTS):
+        y = 196 + i * 102
+        person(d, 116, y + 22, 15, c)
+        rect(d, 160, y, 426, 86, light, None, radius=10)
+        d.polygon([(160 * S, (y + 22) * S), (146 * S, (y + 30) * S), (160 * S, (y + 40) * S)], fill=light)
+        if b:
+            txt(d, 180, y + 10, a, 23)
+            txt(d, 180, y + 44, b, 23)
+        else:
+            txt(d, 180, y + 27, a, 23)
+
+    # the one in the middle
+    if after:
+        rect(d, 690, 270, 240, 210, teal_pale, teal, 3, 14)
+        rect(d, 762, 304, 96, 70, white, teal, 3, 12)
+        d.ellipse((786 * S, 328 * S, 800 * S, 342 * S), fill=teal)
+        d.ellipse((820 * S, 328 * S, 834 * S, 342 * S), fill=teal)
+        line(d, [(790, 356), (830, 356)], teal, 3)
+        bold(d, 810, 410, "AI業務", 25, teal, "mm")
+        bold(d, 810, 444, "マネージャー", 25, teal, "mm")
+        txt(d, 810, 516, "全部読む・24 時間", 21, teal, "mm", 600)
+    else:
+        person(d, 810, 300, 40, ink)
+        rect(d, 720, 440, 180, 14, ink, None, radius=3)
+        rect(d, 762, 392, 96, 50, white, ink, 3, 4)
+        bold(d, 810, 494, "マネージャー", 26, ink, "mm")
+        txt(d, 810, 532, "読んで、手で写す", 21, muted, "mm")
+    arrow(d, [(610, 374), (682, 374)], ink, 3)
+
+    # sharepoint
+    rect(d, 1010, 134, 480, 480, white, rule)
+    txt(d, 1034, 150, "SharePoint", 21, muted)
+    rows = [("タスク", "見積書を作る", "佐藤 ・ 12/18 (金)", True, ""),
+            ("勤怠", "12/27 休み", "", True, ""),
+            ("ページ", "クラウド契約", "窓口: 情報システム部", after, "書き忘れ"),
+            ("タスク", "会議室を予約する", "", after, "見落とし")]
+    for i, (k, a, b, ok, miss) in enumerate(rows):
+        y = 196 + i * 102
+        if ok:
+            rect(d, 1034, y, 432, 86, white, rule)
+            rect(d, 1034, y, 9, 86, teal, None, radius=0)
+            txt(d, 1060, y + 10, k, 18, teal, weight=640)
+            bold(d, 1060, y + 36, a, 24)
+            if after and i == 3:
+                txt(d, 1060, y + 66, "担当が決まっていないので、カードで確認", 16, amber, weight=600)
+            elif b:
+                txt(d, 1060, y + 66, b, 16, muted)
+            check(d, 1420, y + 32)
+            arrow(d, [(938, 374), (975, 374), (975, y + 43), (1026, y + 43)], teal if after else ink, 3 if after else 2)
+        else:
+            line(d, [(1034, y), (1466, y), (1466, y + 86), (1034, y + 86), (1034, y)], rule, 2, dash=(8, 6))
+            txt(d, 1060, y + 10, k, 18, muted)
+            txt(d, 1060, y + 36, a, 24, rule)
+            bold(d, 1300, y + 30, miss, 24, amber)
+            cross(d, 1424, y + 34)
+            line(d, [(975, 374), (975, y + 43), (1000, y + 43)], amber, 2, dash=(6, 6))
+
+    # the week
+    line(d, [(70, 644), (1490, 644)], rule, 1)
+    days = ["月", "火", "水", "木", "金"]
+    for i, n in enumerate(days):
+        x = 70 + i * 128
+        off = (not after) and i == 2
+        rect(d, x, 676, 112, 130, amber_pale if off else white, amber if off else rule, 2)
+        txt(d, x + 56, 700, n, 22, amber if off else muted, "mm", 600)
+        if off:
+            bold(d, x + 56, 742, "休み", 24, amber, "mm")
+            for j in range(3):
+                rect(d, x + 22 + j * 8, 768 + j * 6, 54, 16, white, amber, 2, 5)
+        else:
+            check(d, x + 42, 740, teal, 1.4)
+    if after:
+        bold(d, 760, 692, "誰かが休みの日も、止まらない。", 30, teal)
+        txt(d, 760, 742, "マネージャーの仕事は、届いたカードを見て", 23)
+        txt(d, 760, 776, "確認する・取り消すだけになる。", 23)
+        person(d, 1420, 700, 24, ink)
+    else:
+        bold(d, 760, 692, "人がやるので、漏れる。", 30, amber)
+        txt(d, 760, 742, "忙しい日は書き忘れる。マネージャーが休みの日は、", 23)
+        txt(d, 760, 776, "投稿がたまるだけで、誰も整理しない。", 23)
+    save(im, "fig-after.png" if after else "fig-before.png")
+
+
+if want("fig-before.png"):
+    scene(False)
+if want("fig-after.png"):
+    scene(True)
+
+# ---------------------------------------------------------------- a day
+if want("fig-day.png"):
+    im, d = canvas(580, 1100)
+    rows = [("毎朝 9:00", "今日やることを Teams に届ける", "期限切れ・今日の期限・今週の期限"),
+            ("投稿・会議のたび", "タスク・ページ・勤怠を SharePoint に書く", "あいまいなものは、カードで人に聞く"),
+            ("1 時間ごと", "SharePoint のホームを組み立て直す", "新着・目的別・これからの予定"),
+            ("1 日 1 回", "サイト全体を見直す", "名前を直す・まとめる・しまう・戻す"),
+            ("毎週 金曜", "1 週間の振り返りを届ける", "終わったこと・残ったこと")]
+    line(d, [(330, 60), (330, 500)], rule, 3)
+    for i, (w, a, b) in enumerate(rows):
+        y = 60 + i * 110
+        d.ellipse((319 * S, (y - 11) * S, 341 * S, (y + 11) * S), fill=teal)
+        bold(d, 296, y, w, 25, teal, "rm")
+        bold(d, 376, y - 4, a, 28, ink, "lm")
+        txt(d, 376, y + 36, b, 21, muted, "lm")
+    save(im, "fig-day.png")
