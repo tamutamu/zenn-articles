@@ -21,7 +21,7 @@ published: false
 AI にはさくらのAI Engine を使い、サーバーはさくらのVPS (メモリ 1GB) で 24 時間動かしています。
 
 :::message
-本文の数値はすべて実測です。評価データは合成したもので、画面は検証用のチームのものです。図の中の件数やタスク名は例です。
+本文の数値はすべて実測です。評価データは合成したもので、画面は検証用のチームのものです。人の名前とアイコンは伏せています。図の中の件数やタスク名は例です。
 :::
 
 ## AI業務マネージャーの機能
@@ -32,9 +32,9 @@ AI業務マネージャーは、次の 5 つのタイミングで動きます。
 
 ### 1. 毎朝 9:00: 今日やることを Teams に届ける
 
-期限切れ・今日が期限・今週が期限のタスクの件数と、優先して進めるタスクを送ります。
+チャネルに、今日の状況と優先して進めるタスクが届きます。
 
-![朝のブリーフィングのカード。件数と優先して進めるタスクが並ぶ](/images/teams-ai-task-manager-sakura/fig-step1.png)
+![実際の朝のブリーフィング。1 今日の状況の要約、2 優先して進めるタスク、3 件数、4 直近 24 時間に変わったタスク、5 SharePoint のボードとカレンダーを開くボタン](/images/teams-ai-task-manager-sakura/shot-briefing.png)
 
 ### 2. 投稿・会議のたび: タスク・ページ・勤怠を SharePoint に反映する
 
@@ -42,19 +42,31 @@ AI業務マネージャーは、次の 5 つのタイミングで動きます。
 
 ![依頼はタスクに、共有はページに、休みの連絡は勤怠に反映される](/images/teams-ai-task-manager-sakura/fig-step2.png)
 
-実際の画面では、投稿のあとに次のカードが届きます。
+#### 依頼 → タスク
 
-![チャネルに依頼を投稿すると「タスクを登録しました」のカードが届く](/images/teams-ai-task-manager-sakura/registered-card.png)
+![実際の画面。1 メンバーの投稿、2 AI が登録したタスク。担当と期限も投稿から読み取る](/images/teams-ai-task-manager-sakura/shot-task.png)
+
+#### 共有 → ページ
+
+![実際の画面。1 契約を共有する投稿、2 SharePoint にページを作った、3 ページに最新の状況を書いた、4 72 時間は取り消せる](/images/teams-ai-task-manager-sakura/shot-page.png)
+
+カードの「開く」を押すと、AI が作ったページが開きます。
+
+![AI が作った SharePoint のページ。1 ページの名前と目的、2 投稿から読み取った値、3 変更の経緯はバージョン履歴に残る](/images/teams-ai-task-manager-sakura/shot-sp-page.png)
 
 同じ話題の投稿が続いた場合は、ページを増やさずに、同じページを最新の内容に更新します。
 
-![契約の投稿でページができ、窓口の変更の投稿で同じページが更新される](/images/teams-ai-task-manager-sakura/fig-page-update.png)
+![1 件目の投稿から読み取った値と、2 件目の投稿で更新した窓口。今の値と 1 月からの値を並べている](/images/teams-ai-task-manager-sakura/shot-sp-update.png)
+
+#### 休みの連絡 → 勤怠
+
+![実際の画面。1 休みの連絡、2 休みの日ごとに返信が届く、3 勤怠リストに記録した](/images/teams-ai-task-manager-sakura/shot-attendance.png)
 
 ### 3. 1 時間ごと: SharePoint のホームを更新する
 
 新着のページ、目的別のグループ、これからの予定を並べ直します。グループの分け方と見出しは AI が決めます。
 
-![ホームの構成。上からクイック リンク、新着と目的別、これからの予定、チームのタスク](/images/teams-ai-task-manager-sakura/fig-home.png)
+![実際のホーム。1 クイック リンク、2 新着のページ、3 目的別のグループ、4 これからの予定、5 タスクの件数](/images/teams-ai-task-manager-sakura/shot-home.png)
 
 ### 4. 1 日 1 回: サイト全体を見直す
 
@@ -64,9 +76,9 @@ AI業務マネージャーは、次の 5 つのタイミングで動きます。
 
 ### 5. 毎週 金曜: 1 週間の振り返りを Teams に届ける
 
-完了・新規・期限切れ・来週が期限のタスクの件数と、今週完了したタスクを送ります。
+1 週間のまとめと、期限切れ・来週が期限のタスクが届きます。
 
-![週次の振り返りのカード。件数と今週完了したタスクが並ぶ](/images/teams-ai-task-manager-sakura/fig-step5.png)
+![実際の週次の振り返り。1 1 週間のまとめ、2 件数、3 期限切れと来週が期限のタスク](/images/teams-ai-task-manager-sakura/shot-weekly.png)
 
 ---
 
@@ -74,11 +86,26 @@ AI業務マネージャーは、次の 5 つのタイミングで動きます。
 
 ## システム構成
 
-![Teams の投稿が VPS 上のサーバーとワーカーに届き、ワーカーがさくらのAI Engine と SharePoint を呼ぶ](/images/teams-ai-task-manager-sakura/fig-arch.png)
+![Teams の投稿は Azure Bot Service から HTTPS で VPS の Caddy に届き、Teams SDK がジョブを SQLite に積む。ワーカーがジョブを実行して、さくらのAI Engine と Microsoft Graph を呼び、カードを Bot Service 経由で Teams に送る](/images/teams-ai-task-manager-sakura/fig-arch.png)
 
-- Node.js 24、TypeScript、Teams SDK、SQLite で作っています。
-- タスクと勤怠のデータは SharePoint のリストに保存します。
-- さくらのVPS はメモリ 1GB のプランで、使用量は約 430MB です。
+| 部品 | 役割 |
+| --- | --- |
+| Azure Bot Service | Teams とボットの間でメッセージを中継します。投稿の受信も、カードの送信もここを通ります。 |
+| Caddy | Bot Service からの HTTPS を受けて、アプリに渡します。 |
+| Teams SDK | 投稿とカードの操作を受け取り、ジョブとして SQLite に積みます。 |
+| SQLite | ジョブ、カードを送る先、取り消し用の記録、監査ログを保存します。 |
+| ワーカー | 5 秒ごとにジョブを取り出して、AI とツールを呼びます。 |
+| Microsoft Graph | SharePoint のリストとページの読み書き、会議の文字起こしの取得に使います。 |
+
+アプリは Node.js 24 と TypeScript で書いた 1 つのプロセスで、systemd で動かしています。さくらのVPS はメモリ 1GB のプランで、使用量は約 430MB です。タスクと勤怠のデータは SharePoint のリストに保存します。
+
+### Caddy を使う理由
+
+Bot Service がメッセージを送る先の URL は、正式な証明書の HTTPS でなければなりません。Caddy は Let's Encrypt の証明書を自動で取得・更新するので、設定はドメイン名と転送先を書くだけで済みます。外に出すパスも `/api/messages` などに限れるので、それ以外のアクセスには 404 を返しています。
+
+### SQLite を使う理由
+
+データベースのサーバーを別に立てずに済み、メモリ 1GB の VPS に収まります。ジョブを SQLite に積んでおくと、プロセスを再起動しても処理が途中で消えません。
 
 ## エージェントとツール
 
@@ -114,10 +141,6 @@ AI には、SharePoint を操作するツールを持たせています。AI は
 会議に付随する作業や「あとで共有します」のような軽い発言をタスクとして扱わないことをプロンプトに明記して、精度を改善しました。
 
 ![Precision はプロンプト v1 の 79.4% から、v3 の 94.6%、v4 の 96.4% に上がった](/images/teams-ai-task-manager-sakura/fig-precision.png)
-
-### 呼び出し回数
-
-SharePoint への反映で AI を呼ぶ回数は、投稿 1 件あたり 1〜3 回です。上の例では、ページを作る投稿で 3 回、更新する投稿で 2 回でした。1 日の上限を 90 回にしていて、無償枠 (月 3,000 回) に収まります。
 
 ## 実装で注意する点
 
