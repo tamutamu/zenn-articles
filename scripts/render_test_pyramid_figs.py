@@ -349,3 +349,26 @@ def growth_fig():
 
 cases_fig()
 growth_fig()
+
+def coverage_fig():
+    im, d = canvas(450)
+    rows = [
+        ("作成", "タイトルを入力して保存", "一覧に新しいタスクが並ぶ"),
+        ("閲覧", "一覧からタスクを開く", "保存した内容が表示される"),
+        ("編集", "担当者を変更して保存", "開き直しても新しい担当者"),
+        ("削除", "削除を確定して再読み込み", "一覧からタスクが消える"),
+    ]
+    for x, label in [(140, "機能"), (565, "画面での操作"), (1200, "利用者が見る結果")]:
+        txt(d, x, 46, label, 32, muted, weight=620)
+    for i, (label, action, result) in enumerate(rows):
+        y = 124 + i*89
+        box(d, 45, y-38, 1515, y+38, teal_pale, teal_pale, radius=0)
+        box(d, 45, y-38, 235, y+38, teal, teal, radius=0)
+        txt(d, 140, y, label, 36, white, weight=690)
+        txt(d, 565, y, action, 34)
+        arrow(d, [(836,y), (900,y)], teal)
+        txt(d, 1200, y, result, 34, weight=630)
+    save(im, "coverage.png")
+
+
+coverage_fig()
