@@ -308,3 +308,44 @@ cutout_fig()
 design_fig()
 premise_fig()
 ratio_fig()
+
+def cases_fig():
+    im, d = canvas(420)
+    for i, (op, yes, no) in enumerate([
+        ("閲覧", "内容が見える", None),
+        ("編集", "変更が残る", "元の内容が残る"),
+        ("削除", "タスクが消える", "タスクが残る"),
+    ]):
+        x = 280 + 500 * i
+        txt(d, x, 64, op, 40, weight=740)
+        for j, result in enumerate([yes, no]):
+            y = 170 + j * 130
+            if result:
+                box(d, x-222, y-52, x+222, y+52, teal if not j else teal_pale, teal)
+                txt(d, x, y, ("許可   " if not j else "拒否   ") + result, 32, white if not j else teal, weight=650)
+            else:
+                txt(d, x, y, "全員が閲覧可", 30, muted)
+    save(im, "cases.png")
+
+
+def growth_fig():
+    im, d = canvas(510)
+    for i, states in enumerate([3, 4]):
+        x = 510 + 680*i
+        txt(d, x, 60, f"状態が{states}種類", 38, weight=700)
+        for y, n in [(164, 5), (344, states*18)]:
+            for k in range(n):
+                a = x - 194 + (k % 18)*23 if n > 5 else x-46+k*23
+                b = y - (35 if n > 5 else 0) + k//18*23
+                color = "#BA501B" if k >= 54 else teal
+                box(d, a-9, b-9, a+9, b+9, color, color, radius=4)
+            txt(d, x, y+ (54 if n==5 else 98), str(n), 44, teal if n<72 else "#BA501B", weight=780)
+    txt(d, 140, 180, "E2E", 38, weight=700)
+    txt(d, 140, 360, "単体", 38, weight=700)
+    for y in [180, 360]:
+        arrow(d, [(770,y),(930,y)])
+    save(im, "growth.png")
+
+
+cases_fig()
+growth_fig()
