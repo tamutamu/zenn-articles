@@ -104,7 +104,7 @@ def pyramid_fig():
     pyramid(d, left, [("E2E", white, ink), ("結合", white, ink), ("単体", light, ink)])
 
     txt(d, right, 70, "AI時代のテストピラミッド", size=32, color=teal, weight=660)
-    txt(d, right, 118, "段の幅 ＝ 確かめる範囲の広さ", size=26, color=teal, weight=660)
+    txt(d, right, 118, "全機能を支えるのはE2E", size=26, color=teal, weight=660)
     pyramid(d, right, [("単体", teal_pale, ink), ("結合", teal_pale, ink), ("E2E", teal, white)])
 
     ax = right + HALF + 30
@@ -125,7 +125,7 @@ def pyramid_fig():
     txt(d, ax + 34, mid, "うまくいく場合と", size=22, color=teal, anchor="lm", weight=660)
     txt(d, ax + 34, mid + 34, "主な失敗の場合を確かめる", size=22, color=teal, anchor="lm", weight=660)
 
-    txt(d, (left + right) / 2, 640, "右の図の幅は本数ではない。本数の配分はシステムによって変わる", size=28, color=ink, weight=660)
+    txt(d, (left + right) / 2, 640, "左は本数の目安。右はテストを設計する順序で、下から考える", size=28, color=ink, weight=660)
 
     save(im, "pyramid.png")
 
@@ -150,7 +150,7 @@ def scope_fig():
         box(d, x1, y, x2, y + 64, fill=fill)
         txt(d, (x1 + x2) / 2, y + 32, label, size=24, color=color, weight=660 if fill == teal else 440)
 
-    txt(d, W / 2, 548, "段の幅の意味の1つは、1つのテストが通る範囲", size=24, color=muted)
+    txt(d, W / 2, 548, "この記事で各テストが通る範囲", size=24, color=muted)
     save(im, "scope.png")
 
 
@@ -192,32 +192,19 @@ def flow_fig():
 
 
 def cutout_fig():
-    im, d = canvas(640)
-    full = 1100
-    per_second = full / 540
-    label_x = 330
-
-    def row(y, seconds, name, time, fill, outline, color):
-        width = max(seconds * per_second, 8)
-        box(d, 60, y, 60 + width, y + 60, fill=fill, outline=outline, radius=6 if width > 20 else 2)
-        if width > 600:
-            txt(d, 60 + width / 2, y + 30, name, size=24)
-            txt(d, 60 + width + 30, y + 30, time, size=30, color=color, anchor="lm", weight=660)
-        else:
-            x = max(60 + width + 30, label_x)
-            txt(d, x, y + 30, name, size=24, anchor="lm")
-            txt(d, x + 330, y + 30, time, size=30, color=color, anchor="lm", weight=660)
-
-    txt(d, 60, 60, "54通りをすべてE2Eで確かめる", size=28, anchor="lm", weight=660)
-    row(95, 540, "E2E 54ケース（順に実行）", "9分", light, ink, ink)
-    row(175, 135, "E2E 54ケース（4つ並列）", "約2分15秒", light, ink, ink)
-
-    txt(d, 60, 320, "判定だけを単体テストに切り出す", size=28, color=teal, anchor="lm", weight=660)
-    row(355, 50, "E2E 5ケース（順に実行）", "50秒", teal, teal, teal)
-    row(435, 0.3, "単体 54ケース", "約0.3秒", teal_pale, teal, teal)
-
-    txt(d, 60, 570, "E2Eは1ケース10秒と仮定した値。単体テストはサンプルコードで測った値。バーの長さは実行時間を表す",
-        size=22, color=muted, anchor="lm")
+    im, d = canvas(430)
+    rows = [
+        ("操作", "管理者", "メンバー", "閲覧者"),
+        ("閲覧", "可", "可", "可"),
+        ("編集", "未完了のみ", "未完了かつ担当者本人", "不可"),
+        ("削除", "未着手のみ", "不可", "不可"),
+    ]
+    for i, row in enumerate(rows):
+        y = 66 + 98 * i
+        fill = teal if i == 0 else (teal_pale if i % 2 else white)
+        box(d, 40, y-48, 1520, y+48, fill, fill, radius=0)
+        for x, label in zip((190, 520, 970, 1380), row):
+            txt(d, x, y, label, 36, white if not i else ink, weight=650 if not i else 500)
     save(im, "cutout.png")
 
 
@@ -313,8 +300,8 @@ def cases_fig():
     im, d = canvas(420)
     for i, (op, yes, no) in enumerate([
         ("閲覧", "内容が見える", None),
-        ("編集", "変更が残る", "元の内容が残る"),
-        ("削除", "タスクが消える", "タスクが残る"),
+        ("編集", "変更が残る", "編集できない"),
+        ("削除", "タスクが消える", "削除できない"),
     ]):
         x = 280 + 500 * i
         txt(d, x, 64, op, 40, weight=740)
