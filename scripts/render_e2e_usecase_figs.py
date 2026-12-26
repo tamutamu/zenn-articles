@@ -65,3 +65,138 @@ box(610, 340, 550, 180, "", mint)
 label(885, 398, "② 条件 4×4×2×3＝96通り", 31, navy, 534)
 label(885, 460, "コンポーネントの自動テスト", 29, teal)
 save("usecase-96")
+
+rust, pink = "#AC421C", "#FBE6DE"
+
+
+def person(x, y, color, name):
+    d.ellipse((2*(x-24), 2*(y-24), 2*(x+24), 2*(y+24)), color)
+    d.pieslice((2*(x-44), 2*(y+30), 2*(x+44), 2*(y+118)), 180, 360, color)
+    label(x, y+100, name, 28)
+
+
+def check(x, y, color=teal):
+    d.line([(2*(x-14), 2*y), (2*(x-3), 2*(y+12)), (2*(x+17), 2*(y-14))], color, 14, joint="curve")
+
+
+def screen(x, y, w, h, title):
+    """Browser-like window; content starts 62px below the top."""
+    d.rounded_rectangle((2*x, 2*y, 2*(x+w), 2*(y+h)), 20, white, "#BCC8D2", 4)
+    d.rounded_rectangle((2*x, 2*y, 2*(x+w), 2*(y+50)), 20, navy)
+    d.rectangle((2*x, 2*(y+30), 2*(x+w), 2*(y+50)), navy)
+    label(x+w/2, y+23, title, 25, white, w-20)
+
+
+def button(x, y, w, s, on=True):
+    box(x, y, w, 62, s, teal if on else empty, white if on else "#8693A0", 30)
+
+
+# Every part passes, yet the applicant never sees the result
+start(430)
+label(260, 45, "単体テスト", 30, gray)
+for i, s in enumerate(["金額の入力チェック", "承認できるかの判定", "申請一覧の表示"]):
+    box(50, 84+i*106, 420, 84, "", mint)
+    label(232, 124+i*106, s, 30)
+    check(430, 126+i*106)
+label(530, 228, "→", 50)
+label(800, 45, "通しで使うと", 30, gray)
+screen(600, 84, 400, 296, "社員の画面")
+label(800, 180, "大阪出張", 34)
+label(800, 230, "80,000円", 30, gray)
+box(660, 278, 280, 68, "申請中", pink, rust, 34)
+person(1100, 180, navy, "社員")
+label(1100, 335, "承認された", 26, rust)
+label(1100, 370, "はずなのに", 26, rust)
+save("usecase-gap")
+
+# The use case as three screens
+start(500)
+for i, (who, color, title, status) in enumerate([
+    ("社員", navy, "① 申請", None), ("課長", teal, "② 承認", None), ("社員", navy, "③ 結果の確認", "承認済み"),
+]):
+    x = 30+i*400
+    person(x+170, 42, color, who)
+    screen(x, 174, 340, 296, title)
+    label(x+170, 270, "大阪出張", 34)
+    label(x+170, 322, "80,000円", 30, gray)
+    if status:
+        box(x+50, 372, 240, 66, status, mint, teal, 32)
+    else:
+        button(x+50, 372, 240, ["申請する", "承認する"][i])
+    if i < 2:
+        label(x+370, 322, "→", 44)
+save("usecase-story")
+
+# Same screen, two behaviours
+start(400)
+for x, name, yen, on in [(40, "大阪出張", "80,000円", True), (620, "展示会の出展", "120,000円", False)]:
+    screen(x, 24, 540, 270, "課長の画面")
+    label(x+270, 116, name, 36)
+    label(x+270, 168, yen, 32, gray)
+    button(x+130, 208, 280, "承認する", on)
+    label(x+270, 345, "活性　上限の10万円以内" if on else "非活性　上限の10万円を超える", 31, teal if on else rust)
+save("usecase-button")
+
+# All 96 combinations, one cell each
+LIMIT = {"一般": 0, "課長": 1, "部長": 2, "役員": 3}
+start(760)
+count = active = 0
+for b, status in enumerate(["下書き", "申請中", "差し戻し", "承認済み"]):
+    ox, oy = 30+(b % 2)*580, 20+(b//2)*335
+    label(ox+325, oy+20, status, 30, teal if status == "申請中" else navy)
+    label(ox+202, oy+62, "自分の申請", 23, gray)
+    label(ox+442, oy+62, "他人の申請", 23, gray)
+    for r, role in enumerate(LIMIT):
+        y = oy+86+r*54
+        label(ox+42, y+22, role, 25)
+        for c in range(6):
+            on = status == "申請中" and c >= 3 and c-3 < LIMIT[role]
+            x = ox+88+c*76+(12 if c >= 3 else 0)
+            d.rounded_rectangle((2*x, 2*y, 2*(x+68), 2*(y+46)), 10, teal if on else empty)
+            count += 1
+            active += on
+assert (count, active) == (96, 6)
+d.rounded_rectangle((2*250, 2*708, 2*290, 2*736), 8, teal)
+label(385, 720, "活性 6通り", 27)
+d.rounded_rectangle((2*560, 2*708, 2*600, 2*736), 8, empty)
+label(712, 720, "非活性 90通り", 27)
+save("usecase-grid")
+
+# Which test grows after a change
+start(470)
+for i, (a, b, bh, on2, t1, t2) in enumerate([
+    ("役職に「本部長」が", "加わる", "振る舞いは同じ", False, "コンポーネントの", "自動テストを増やす"),
+    ("上限を超えたら", "部長へ回せる", "振る舞いが増える", True, "E2Eテストも", "増やす"),
+]):
+    y = 20+i*225
+    d.rounded_rectangle((60, 2*y, 2340, 2*(y+205)), 16, white)
+    label(205, y+78, a, 30)
+    label(205, y+124, b, 30)
+    label(395, y+100, "→", 42)
+    label(600, y+32, bh, 28, rust if on2 else gray)
+    if on2:
+        button(450, y+62, 300, "承認する", False)
+        button(450, y+132, 300, "部長へ回す")
+    else:
+        button(450, y+62, 300, "承認する")
+        button(450, y+132, 300, "承認する", False)
+    label(805, y+100, "→", 42)
+    box(850, y+43, 300, 120, "", teal if on2 else mint)
+    label(1000, y+80, t1, 29, white if on2 else navy, 290)
+    label(1000, y+122, t2, 29, white if on2 else navy, 290)
+save("usecase-change")
+
+# People decide, AI builds
+start(400)
+person(180, 48, navy, "人が決める")
+d.rounded_rectangle((2*910, 2*20, 2*1010, 2*96), 24, teal)
+for x in (938, 982):
+    d.ellipse((2*(x-8), 2*50, 2*(x+8), 2*66), white)
+d.line([(2*960, 2*20), (2*960, 2*6)], teal, 8)
+label(960, 148, "AIが作る", 28)
+for i, (a, b) in enumerate([("要件（ユースケース）", "機能の実装"), ("振る舞い", "E2Eテストの続き"), ("業務ルール", "96通りの自動テスト")]):
+    y = 184+i*70
+    box(30, y, 480, 58, a, white, navy, 30)
+    label(600, y+27, "→", 40)
+    box(690, y, 480, 58, b, mint, teal, 30)
+save("usecase-ai")
