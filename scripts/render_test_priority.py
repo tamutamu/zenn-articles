@@ -122,3 +122,60 @@ for i in range(32):
 label(150,329,"表示　1通り",36,teal)
 label(862,329,"非表示　31通り",36)
 save("approval-cases")
+
+
+def panel(x, y, width, text, bg=mint, fg=teal, size=33):
+    rect(x, y, width, 78, bg)
+    label(x + width//2, y+37, text, size, fg)
+
+
+start(332)
+for i, (a,b,c) in enumerate([
+    ("鈴木が開く", "承認を押す", "田中に結果が届く"),
+    ("田中本人が開く", "承認ボタンなし", "審査中のまま"),
+]):
+    y = 108 + i*105
+    panel(28,y,318,a,navy,white)
+    label(380,y+37,"→",42)
+    panel(415,y,331,b,teal if not i else white,white if not i else navy)
+    label(781,y+37,"→",42)
+    panel(816,y,356,c)
+label(600,46,"田中の申請を、誰が開くか",40)
+save("two-paths")
+
+start(427)
+for x,t in [(212,"申請を開く人"),(601,"正しい実装"),(984,"部署チェックなし")]:
+    label(x,53,t,35)
+for i,(person,visible) in enumerate([("鈴木　同じ部署",True),("田中　申請者本人",False),("山田　別の部署",False)]):
+    y=108+100*i
+    panel(28,y,368,person,navy,white)
+    for x,show in [(442,visible),(822,i!=1)]:
+        wrong = show != visible
+        panel(x,y,322,"承認" if show else "ボタンなし",rust if wrong else teal if show else white,white if show else gray)
+    label(788,y+35,"≠" if i==2 else "＝",36,rust if i==2 else gray)
+save("missing-check")
+
+start(441)
+label(600,47,"鈴木が休みの日は、佐藤が代理で承認",38)
+for i,(who,role) in enumerate([("鈴木","通常の承認者"),("佐藤","代理人")]):
+    x=35+582*i
+    rect(x,104,548,305,white)
+    panel(x,104,548,who+" の画面　｜　"+role,navy,white,31)
+    label(x+274,229,"申請 #1042　田中",33)
+    panel(x+142,291,264,"承認",teal,white,37)
+save("delegate-button")
+
+start(453)
+for i,t in enumerate(["通常の承認履歴","代理の承認履歴"]):
+    x=32+i*582
+    rect(x,29,554,398,white)
+    panel(x,29,554,t,navy,white,36)
+    label(x+277,162,"申請 #1042　田中",32)
+    rect(x+62,223,5,126,teal)
+    for j,s in enumerate(["田中が申請",["鈴木が承認","佐藤が代理承認"][i]]):
+        y=229+110*j
+        d.ellipse(((x+51)*2,(y-13)*2,(x+77)*2,(y+13)*2),fill=teal)
+        if i and j:
+            rect(x+112,y-39,400,84,mint)
+        label(x+310,y,s,38,teal if i and j else navy)
+save("delegate-history")
