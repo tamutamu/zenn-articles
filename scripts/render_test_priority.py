@@ -175,3 +175,21 @@ start(370)
 product(28,True,status="初回　・　在庫あり")
 product(618,False,status="購入済み　・　在庫あり")
 save("after-purchase")
+
+start(236)
+for i, step in enumerate(["メモを書く", "保存する", "開き直して読む"]):
+    x = 24 + 401*i
+    rect(x, 66, 350, 100, teal if i == 2 else navy)
+    label(x + 175, 113, step, 38, white)
+    if i < 2:
+        label(x + 375, 113, "→", 38)
+save("note-flow")
+
+start(320)
+label(600, 50, "本文を保存できるのは 1〜100 文字", 40)
+for i, (length, allowed) in enumerate([(0, False), (1, True), (100, True), (101, False)]):
+    x = 24 + 294*i
+    rect(x, 107, 270, 166, mint if allowed else white)
+    label(x + 135, 153, f"{length}文字", 37)
+    label(x + 135, 227, "保存できる" if allowed else "保存できない", 33, teal if allowed else rust)
+save("note-limits")
