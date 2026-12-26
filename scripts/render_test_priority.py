@@ -193,3 +193,40 @@ for i, (length, allowed) in enumerate([(0, False), (1, True), (100, True), (101,
     label(x + 135, 153, f"{length}文字", 37)
     label(x + 135, 227, "保存できる" if allowed else "保存できない", 33, teal if allowed else rust)
 save("note-limits")
+
+
+start(272)
+for i,(who,step) in enumerate([
+    ("利用者", "15時を予約"),
+    ("店", "予約表に載る"),
+    ("次の利用者", "15時を選べない"),
+]):
+    x=24+i*401
+    label(x+175,57,who,33)
+    rect(x,105,350,110,teal if i==2 else navy)
+    label(x+175,157,step,36,white)
+    if i<2:
+        label(x+375,157,"→",38)
+save("booking-e2e")
+
+start(417)
+for j,text in enumerate(["枠を選ぶ","予約を確定","店と利用者に反映"]):
+    label(400+j*296,51,text,32)
+for i,step in enumerate(["空き枠の画面","予約処理","店の予約表"]):
+    y=95+i*100
+    label(116,y+38,step,29)
+    for j,action in enumerate(["15時を選ぶ","同じ枠を確定","予約表と空き枠を見る"]):
+        rect(261+j*296,y,277,80,teal if i==j else mint if i>j else "#E5EAEE")
+        if j<=i:
+            label(400+j*296,y+38,action,26 if j==2 else 31,white if i==j else navy)
+save("booking-progress")
+
+start(493)
+for x,t in [(222,"空きがある"),(600,"締切前"),(978,"予約できる")]:
+    label(x,55,t,38)
+for i,row in enumerate([("はい","はい","はい"),("はい","いいえ","いいえ"),("いいえ","はい","いいえ"),("いいえ","いいえ","いいえ")]):
+    y=100+i*89
+    rect(30,y,1140,73,mint if i==0 else white)
+    for x,t in zip([222,600,978],row):
+        label(x,y+34,t,34,teal if i==0 and x==978 else navy)
+save("booking-conditions")
