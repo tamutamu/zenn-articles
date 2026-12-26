@@ -230,3 +230,58 @@ for i,row in enumerate([("はい","はい","はい"),("はい","いいえ","い�
     for x,t in zip([222,600,978],row):
         label(x,y+34,t,34,teal if i==0 and x==978 else navy)
 save("booking-conditions")
+
+def card(x, y, heading):
+    rect(x, y, 360, 371, white)
+    rect(x, y, 360, 66, navy)
+    label(x+180,y+32,heading,32,white)
+
+
+start(512)
+for i,heading in enumerate(["① 予約する人","② お店の予約表","③ 次に予約する人"]):
+    x=20+400*i
+    card(x,54,heading)
+    label(x+180,156,"土曜日の予約",32)
+    for j,time in enumerate(["14:30","15:00","15:30"]):
+        y=190+j*62
+        rect(x+22,y,316,51,mint if j==1 else paper)
+        label(x+88,y+24,time,29)
+        values=[["空き","予約する","空き"],["空き","予約あり","空き"],["空き","予約済み","空き"]][i]
+        if j == 1 and i != 1:
+            bg = teal if i == 0 else "#E4E9EE"
+            d.rounded_rectangle((2*(x+147), 2*(y+3), 2*(x+321), 2*(y+47)), 14, bg)
+        color = white if i==0 and j==1 else gray if i==2 and j==1 else teal
+        label(x+233,y+24,values[j],29,color)
+    label(x+180,390,["15時を選ぶ","15時の予約を確認","15時は選べない"][i],28)
+    if i<2:
+        label(x+380,249,"→",35)
+save("booking-screens")
+
+start(307)
+for i, (title, steps) in enumerate([
+    ("仕様確認が後になる", ["実装", "条件を網羅", "店で確認", "実装とテストを修正"]),
+    ("重要な要件から確かめる", ["予約を通す", "店で確認", "実装とE2Eを調整", "条件を網羅"]),
+]):
+    y=23+i*140
+    label(600,y+22,title,31)
+    for j, step in enumerate(steps):
+        x=23+294*j
+        rect(x,y+56,270,64,teal if step=="店で確認" else navy)
+        label(x+135,y+86,step,25,white)
+        if j<3:
+            label(x+282,y+85,"→",24)
+save("booking-feedback")
+
+start(330)
+for i,(scenario, test, detail) in enumerate([
+    ("当日の受付締切を早める","単体テスト","締切の前後で予約可否を判定"),
+    ("取り消した枠を開放する","E2Eテスト","取り消し → 別の人が15時を予約"),
+]):
+    y=25+i*153
+    rect(24,y,556,121,white)
+    rect(620,y,556,121,mint)
+    label(302,y+58,scenario,34)
+    label(600,y+58,"→",33)
+    label(898,y+33,test,34,teal)
+    label(898,y+85,detail,28)
+save("booking-changes")
