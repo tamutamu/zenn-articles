@@ -285,3 +285,18 @@ for i,(scenario, test, detail) in enumerate([
     label(898,y+33,test,34,teal)
     label(898,y+85,detail,28)
 save("booking-changes")
+
+start(360)
+for i,(rule, after, slot) in enumerate([
+    ("申込みで確定する仕様", "予約確定", "15時は予約済み"),
+    ("店の承認で確定する仕様", "承認待ち", "承認時に枠を確保"),
+]):
+    y=28+i*153
+    for j,(width,step,color) in enumerate([
+        (420,rule,navy),(270,after,mint),(366,slot,paper)
+    ]):
+        x=[24,466,758][j]
+        rect(x,y+42,width,79,color)
+        label(x+width//2,y+79,step,30,white if j==0 else navy)
+    label(600,y+15,"客が15時の予約を申し込んだ直後",27,gray)
+save("booking-expectations")
