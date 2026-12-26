@@ -36,24 +36,22 @@ for pts, color in [([(600, 10), (275, 316), (925, 316)], mint),
 label(600, 133, "②", 40)
 label(600, 197, "条件を網羅する", 38)
 label(600, 257, "コンポーネントの自動テスト", 31)
-label(600, 391, "① 重要な要件を確かめる", 48, white)
-label(600, 461, "業務を通す E2E テスト", 38, white)
+label(600, 391, "① 振る舞いを網羅する", 48, white)
+label(600, 461, "重要な要件を確かめる E2E テスト", 38, white)
 save("priority-order")
 
-start(429)
-for i, title in enumerate(["先に条件を網羅した場合", "先に重要な要件を確かめた場合"]):
-    y = 50 + 202*i
-    label(600, y, title, 36)
-    steps = (["4通りを作成", "要件のずれを発見", "実装・E2Eを修正", "8通りに再編"],
-             ["要件のずれを発見", "実装・E2Eを修正", "業務を再確認", "8通りを作成"])[i]
-    for j,t in enumerate(steps):
-        x = 20+j*300
-        color = rust if "再編" in t else teal if "要件" in t else navy
-        rect(x,y+42,260,91,color)
-        label(x+130,y+85,t,28,white)
-        if j<3:
-            label(x+280,y+85,"→",32)
-save("rework")
+start(418)
+rect(42, 30, 1116, 97, navy)
+label(600,75,"利用者から見た振る舞いが増えるか？",42,white)
+for x, answer, action, example, color in [
+    (310,"はい","E2Eを追加","別の担当者に依頼が届く",teal),
+    (890,"いいえ","部品のテストを追加","同じ拒否に至る条件が増える",navy)
+]:
+    label(x,172,answer,33,color)
+    rect(x-267,224,534,147,mint if color==teal else "#E6E9ED")
+    label(x,265,action,40,color)
+    label(x,329,example,31,gray)
+save("coverage-choice")
 
 start(466)
 for j,t in enumerate(["申請する","承認する","結果を確認"]):
