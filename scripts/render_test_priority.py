@@ -44,8 +44,8 @@ start(418)
 rect(42, 30, 1116, 97, navy)
 label(600,75,"利用者から見た振る舞いが増えるか？",42,white)
 for x, answer, action, example, color in [
-    (310,"はい","E2Eを追加","別の担当者に依頼が届く",teal),
-    (890,"いいえ","部品のテストを追加","同じ拒否に至る条件が増える",navy)
+    (310,"はい","E2Eを追加","代理人の名前が履歴に残る",teal),
+    (890,"いいえ","部品のテストを追加","同じボタンの表示条件が増える",navy)
 ]:
     label(x,172,answer,33,color)
     rect(x-267,224,534,147,mint if color==teal else "#E6E9ED")
@@ -92,3 +92,33 @@ for i,(a,b,c) in enumerate([("承認権限","あり","なし"),("申請者との
 rect(32,310,1134,105,navy)
 label(600,360,"2 × 2 × 2 ＝ 8 通りを部品に直接入力",41,white)
 save("combinations")
+
+start(470)
+for i, title in enumerate(["承認ボタンを表示", "承認ボタンを非表示"]):
+    x = 30+580*i
+    label(x+280, 45, title, 37, teal if not i else navy)
+    rect(x,96,560,340,white)
+    rect(x,96,560,71,navy)
+    label(x+280,129,"申請詳細　#1042",32,white)
+    label(x+280,216,"申請者　　　田中",32)
+    label(x+280,278,"申請額　10,000円",32)
+    rect(x+35,339,210,70,paper)
+    label(x+140,372,"戻る",31)
+    if not i:
+        rect(x+315,339,210,70,teal)
+        label(x+420,372,"承認",31,white)
+save("approval-button")
+
+start(395)
+label(600,46,"表示条件の組み合わせ　32通り",40)
+for i,t in enumerate(["権限","本人か","申請状態","金額","部署"]):
+    x=128+236*i
+    rect(x-100,100,200,70,mint)
+    label(x,133,t,32,teal)
+    if i<4:
+        label(x+118,132,"×",31)
+for i in range(32):
+    rect(41+i*35,219,29,52,teal if i==0 else "#BBC9D6")
+label(150,329,"表示　1通り",36,teal)
+label(862,329,"非表示　31通り",36)
+save("approval-cases")
