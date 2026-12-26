@@ -35,23 +35,23 @@ for pts, color in [([(600, 12), (331, 238), (869, 238)], mint),
                    ([(216, 336), (984, 336), (1165, 488), (35, 488)], teal)]:
     d.polygon([(2*x, 2*y) for x,y in pts], color)
 label(600, 142, "合意後", 31)
-label(600, 193, "部品の条件を試す", 33)
+label(600, 193, "単体テストを書く", 33)
 label(600, 283, "お客様が使って、仕様を決める", 35, white)
 label(600, 387, "まず、受注から請求まで通す", 44, white)
 label(600, 448, "業務シナリオの E2E テスト", 32, white)
 save("priorities")
 
-start(408)
-for i, row in enumerate([["実装", "条件を網羅", "お客様が確認", "作り直し"],
-                         ["実装", "E2Eを通す", "仕様を合意", "条件を網羅"]]):
-    y=36+i*192
-    label(600,y+8,["細かい条件を先に試した場合","業務の流れを先に試す場合"][i],33)
+start(410)
+for i, row in enumerate([["実装とE2E", "単体テスト", "お客様が確認", "3つを修正"],
+                         ["実装とE2E", "お客様が確認", "2つを修正", "単体テスト"]]):
+    y = 42 + i*195
+    label(600,y,["実装・E2E・単体テストを修正","実装とE2Eを修正してから単体テストを書く"][i],34)
     for j,t in enumerate(row):
-        bg = rust if i==0 and j==3 else teal if i==1 and j in (1,2) else navy
-        rect(26+296*j,y+52,258,87,bg)
-        label(155+296*j,y+92,t,32,white)
+        bg = rust if "修正" in t else teal if "確認" in t else navy
+        rect(26+296*j,y+48,258,87,bg)
+        label(155+296*j,y+89,t,32,white)
         if j<3:
-            label(303+296*j,y+92,"→",33)
+            label(303+296*j,y+89,"→",33)
 save("sequence")
 
 start(490)
@@ -99,10 +99,10 @@ for i,t in enumerate(["受注","出荷","売上","請求"]):
     x=154+296*i
     label(x,58,t,38)
     rect(x-125,120,250,95,teal if not i else navy)
-    label(x,164,["納品先を入力","出荷を記録","金額を計上","宛先を印字"][i],32,white)
+    label(x,164,["納品先を入力","出荷を記録","金額を計上","請求書を発行"][i],32,white)
     if i<3:
         label(x+148,163,"→",33)
-label(600,276,"請求書に載せる納品先は、最初の受注で決まる",35,teal)
+label(600,276,"請求書のもとになる売上を、受注までさかのぼる",35,teal)
 save("source")
 
 start(394)
