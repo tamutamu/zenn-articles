@@ -40,142 +40,80 @@ label(600, 391, "① 振る舞いを網羅する", 48, white)
 label(600, 461, "重要な要件を確かめる E2E テスト", 38, white)
 save("priority-order")
 
-start(418)
-rect(42, 30, 1116, 97, navy)
-label(600,75,"利用者から見た振る舞いが増えるか？",42,white)
-for x, answer, action, example, color in [
-    (310,"はい","E2Eを追加","代理人の名前が履歴に残る",teal),
-    (890,"いいえ","部品のテストを追加","同じボタンの表示条件が増える",navy)
-]:
-    label(x,172,answer,33,color)
-    rect(x-267,224,534,147,mint if color==teal else "#E6E9ED")
-    label(x,265,action,40,color)
-    label(x,329,example,31,gray)
-save("coverage-choice")
+def button(x,y,text,bg=teal,fg=white):
+    d.rounded_rectangle((2*x,2*y,2*(x+440),2*(y+80)),18,bg)
+    label(x+220,y+37,text,36,fg)
 
-start(466)
-for j,t in enumerate(["申請する","承認する","結果を確認"]):
-    label(380+j*264,57,t,34)
-for i,t in enumerate(["申請を実装","承認を実装","通知を実装"]):
-    y=113+i*109
-    label(123,y+40,t,31)
-    for j,step in enumerate(["申請番号を取得","同じ申請を承認","申請者に通知"]):
-        x=251+j*264
-        rect(x,y,257,88,teal if j==i else mint if j<i else "#E6E9ED")
-        label(x+128,y+41,step if j<=i else "…",30,white if j==i else navy)
-    label(1110,y+40,"完成" if i==2 else "途中",33,teal if i==2 else gray)
-save("extend")
 
-start(417)
-label(600,55,"本人が自分の申請を承認できるか",40)
-for i,row in enumerate([["確認前","承認権限あり","承認できる"],["確認後","承認権限あり","本人は承認不可"]]):
-    y=122+i*118
-    label(137,y+42,row[0],36)
-    rect(280,y,370,90,mint)
-    label(465,y+42,row[1],36)
-    label(715,y+42,"→",49)
-    rect(775,y,392,90,navy if not i else teal)
-    label(971,y+42,row[2],36,white)
-label(600,378,"入力が同じでも、業務ルールが変われば期待結果が変わる",30,gray)
-save("expectation")
+def product(x, available, notify=False):
+    rect(x,24,554,420 if notify else 319,white)
+    # A small two-tone mug
+    d.ellipse(((x+122)*2,144,(x+193)*2,280),outline=navy,width=16)
+    d.rounded_rectangle(((x+48)*2,110,(x+151)*2,318),28,teal)
+    rect(x+48,55,103,35,teal)
+    rect(x+48,87,103,12,mint)
+    label(x+367,81,"マグカップ",40)
+    label(x+367,142,"1,200円",34,gray)
+    label(x+277,208,"在庫あり" if available else "在庫切れ",32,teal if available else rust)
+    button(x+57,246,"購入する",teal if available else "#E1E6EC",white if available else gray)
+    if notify:
+        button(x+57,346,"再入荷を知らせる",navy)
 
-start(453)
-label(600,52,"承認の可否を決める 3 条件",39)
-for i,(a,b,c) in enumerate([("承認権限","あり","なし"),("申請者との関係","本人","別人"),("申請の状態","審査中","処理済み")]):
-    x=32+i*400
-    label(x+166,137,a,33)
-    for j,t in enumerate([b,c]):
-        rect(x+172*j,183,162,80,mint)
-        label(x+81+172*j,220,t,32,teal)
+
+start(370)
+product(28,True)
+product(618,False)
+save("buy")
+
+start(315)
+for i,row in enumerate([["在庫あり","購入して注文確定","注文履歴に残る"],["在庫切れ","ボタンが押せない","注文に進めない"]]):
+    for j,t in enumerate(row):
+        x,y=21+j*402,42+i*127
+        rect(x,y,350,94,[navy,white,mint][j])
+        label(x+175,y+44,t,35,[white,navy,teal][j])
+        if j<2:
+            label(x+375,y+44,"→",40)
+save("checkout")
+
+start(610)
+for x,t in zip([160,440,735,1030],["在庫あり","販売期間内","購入上限内","購入ボタン"]):
+    label(x,43,t,36)
+for i in range(8):
+    y=85+i*64
+    rect(22,y,1156,61,mint if not i else white if i%2 else "#E9EEF3")
+    for j,x in enumerate([160,440,735]):
+        flag=not (i & (4>>j))
+        label(x,y+28,"はい" if flag else "いいえ",32,navy if flag else rust)
+    label(1030,y+28,"押せる" if not i else "押せない",32,teal if not i else gray)
+save("eight-cases")
+
+start(354)
+label(600,50,"販売期間のチェックが抜けたら？",40)
+for i,(a,b) in enumerate([("期間内・在庫あり","押せる"),("期間内・在庫切れ","押せない"),("期間外・在庫あり","押せてしまう")]):
+    x=22+i*395
+    rect(x,108,365,193,white)
+    label(x+182,155,a,33)
+    rect(x+24,205,317,78,teal if i<2 else rust)
+    label(x+182,242,b,35,white)
+save("missed-rule")
+
+start(537)
+label(305,48,"変更前",36)
+label(895,48,"変更後",36,teal)
+
+overlay=im
+start(460)
+product(28,False)
+product(618,False,True)
+overlay.paste(im,(0,150))
+im=overlay
+save("restock")
+
+start(222)
+for i,t in enumerate(["通知を申し込む","商品が再入荷","メールが届く"]):
+    x=21+402*i
+    rect(x,56,350,110,teal if i!=1 else navy)
+    label(x+175,108,t,37,white)
     if i<2:
-        label(x+367,220,"×",42)
-rect(32,310,1134,105,navy)
-label(600,360,"2 × 2 × 2 ＝ 8 通りを部品に直接入力",41,white)
-save("combinations")
-
-start(470)
-for i, title in enumerate(["承認ボタンを表示", "承認ボタンを非表示"]):
-    x = 30+580*i
-    label(x+280, 45, title, 37, teal if not i else navy)
-    rect(x,96,560,340,white)
-    rect(x,96,560,71,navy)
-    label(x+280,129,"申請詳細　#1042",32,white)
-    label(x+280,216,"申請者　　　田中",32)
-    label(x+280,278,"申請額　10,000円",32)
-    rect(x+35,339,210,70,paper)
-    label(x+140,372,"戻る",31)
-    if not i:
-        rect(x+315,339,210,70,teal)
-        label(x+420,372,"承認",31,white)
-save("approval-button")
-
-start(395)
-label(600,46,"表示条件の組み合わせ　32通り",40)
-for i,t in enumerate(["権限","本人か","申請状態","金額","部署"]):
-    x=128+236*i
-    rect(x-100,100,200,70,mint)
-    label(x,133,t,32,teal)
-    if i<4:
-        label(x+118,132,"×",31)
-for i in range(32):
-    rect(41+i*35,219,29,52,teal if i==0 else "#BBC9D6")
-label(150,329,"表示　1通り",36,teal)
-label(862,329,"非表示　31通り",36)
-save("approval-cases")
-
-
-def panel(x, y, width, text, bg=mint, fg=teal, size=33):
-    rect(x, y, width, 78, bg)
-    label(x + width//2, y+37, text, size, fg)
-
-
-start(332)
-for i, (a,b,c) in enumerate([
-    ("鈴木が開く", "承認を押す", "田中に結果が届く"),
-    ("田中本人が開く", "承認ボタンなし", "審査中のまま"),
-]):
-    y = 108 + i*105
-    panel(28,y,318,a,navy,white)
-    label(380,y+37,"→",42)
-    panel(415,y,331,b,teal if not i else white,white if not i else navy)
-    label(781,y+37,"→",42)
-    panel(816,y,356,c)
-label(600,46,"田中の申請を、誰が開くか",40)
-save("two-paths")
-
-start(427)
-for x,t in [(212,"申請を開く人"),(601,"正しい実装"),(984,"部署チェックなし")]:
-    label(x,53,t,35)
-for i,(person,visible) in enumerate([("鈴木　同じ部署",True),("田中　申請者本人",False),("山田　別の部署",False)]):
-    y=108+100*i
-    panel(28,y,368,person,navy,white)
-    for x,show in [(442,visible),(822,i!=1)]:
-        wrong = show != visible
-        panel(x,y,322,"承認" if show else "ボタンなし",rust if wrong else teal if show else white,white if show else gray)
-    label(788,y+35,"≠" if i==2 else "＝",36,rust if i==2 else gray)
-save("missing-check")
-
-start(441)
-label(600,47,"鈴木が休みの日は、佐藤が代理で承認",38)
-for i,(who,role) in enumerate([("鈴木","通常の承認者"),("佐藤","代理人")]):
-    x=35+582*i
-    rect(x,104,548,305,white)
-    panel(x,104,548,who+" の画面　｜　"+role,navy,white,31)
-    label(x+274,229,"申請 #1042　田中",33)
-    panel(x+142,291,264,"承認",teal,white,37)
-save("delegate-button")
-
-start(453)
-for i,t in enumerate(["通常の承認履歴","代理の承認履歴"]):
-    x=32+i*582
-    rect(x,29,554,398,white)
-    panel(x,29,554,t,navy,white,36)
-    label(x+277,162,"申請 #1042　田中",32)
-    rect(x+62,223,5,126,teal)
-    for j,s in enumerate(["田中が申請",["鈴木が承認","佐藤が代理承認"][i]]):
-        y=229+110*j
-        d.ellipse(((x+51)*2,(y-13)*2,(x+77)*2,(y+13)*2),fill=teal)
-        if i and j:
-            rect(x+112,y-39,400,84,mint)
-        label(x+310,y,s,38,teal if i and j else navy)
-save("delegate-history")
+        label(x+375,108,"→",39)
+save("notify")
