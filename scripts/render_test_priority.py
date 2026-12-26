@@ -29,27 +29,23 @@ def save(name):
     im.resize((1200, im.height//2), Image.Resampling.LANCZOS).save(out / (name+".png"))
 
 
-start(354)
-for i,(who,action,goal) in enumerate([
-    ("お客様と確認","画面例を見る","本人には表示しない"),
-    ("開発者が実装","合意をテストに残す","本人の画面を検証"),
-    ("変更のたびに","自動で再実行","表示されたら失敗"),
-]):
-    x=207+393*i
-    label(x,59,who,34)
-    rect(x-176,118,352,100,teal if not i else navy)
-    label(x,164,action,32,white)
-    label(x,280,goal,31,gray)
-    if i<2:
-        label(x+196,165,"→",32)
-save("agreement")
+start(540)
+for pts, color in [([(600, 10), (275, 316), (925, 316)], mint),
+                   ([(263, 327), (937, 327), (1140, 518), (60, 518)], teal)]:
+    d.polygon([(x*2,y*2) for x,y in pts], color)
+label(600, 133, "②", 40)
+label(600, 197, "条件を網羅する", 38)
+label(600, 257, "コンポーネントの自動テスト", 31)
+label(600, 391, "① 振る舞いを網羅する", 48, white)
+label(600, 461, "重要な要件を確かめる E2E テスト", 38, white)
+save("priority-order")
 
 start(418)
 rect(42, 30, 1116, 97, navy)
-label(600,75,"業務の流れや結果が変わるか？",42,white)
+label(600,75,"利用者から見た振る舞いが増えるか？",42,white)
 for x, answer, action, example, color in [
-    (310,"はい","E2Eで確認","代理人の名前が履歴に残る",teal),
-    (890,"いいえ","まず部品で確認","同じボタンの表示条件が増える",navy)
+    (310,"はい","E2Eを追加","代理人の名前が履歴に残る",teal),
+    (890,"いいえ","部品のテストを追加","同じボタンの表示条件が増える",navy)
 ]:
     label(x,172,answer,33,color)
     rect(x-267,224,534,147,mint if color==teal else "#E6E9ED")
