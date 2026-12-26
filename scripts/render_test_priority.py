@@ -45,7 +45,7 @@ def button(x,y,text,bg=teal,fg=white):
     label(x+220,y+37,text,36,fg)
 
 
-def product(x, available, notify=False):
+def product(x, available, notify=False, status=None):
     rect(x,24,554,420 if notify else 319,white)
     # A small two-tone mug
     d.ellipse(((x+122)*2,144,(x+193)*2,280),outline=navy,width=16)
@@ -54,7 +54,7 @@ def product(x, available, notify=False):
     rect(x+48,87,103,12,mint)
     label(x+367,81,"マグカップ",40)
     label(x+367,142,"1,200円",34,gray)
-    label(x+277,208,"在庫あり" if available else "在庫切れ",32,teal if available else rust)
+    label(x+277,208,status or ("在庫あり" if available else "在庫切れ"),32,teal if available else rust)
     button(x+57,246,"購入する",teal if available else "#E1E6EC",white if available else gray)
     if notify:
         button(x+57,346,"再入荷を知らせる",navy)
@@ -87,16 +87,6 @@ for i in range(8):
     label(1030,y+28,"押せる" if not i else "押せない",32,teal if not i else gray)
 save("eight-cases")
 
-start(354)
-label(600,50,"販売期間のチェックが抜けたら？",40)
-for i,(a,b) in enumerate([("期間内・在庫あり","押せる"),("期間内・在庫切れ","押せない"),("期間外・在庫あり","押せてしまう")]):
-    x=22+i*395
-    rect(x,108,365,193,white)
-    label(x+182,155,a,33)
-    rect(x+24,205,317,78,teal if i<2 else rust)
-    label(x+182,242,b,35,white)
-save("missed-rule")
-
 start(537)
 label(305,48,"変更前",36)
 label(895,48,"変更後",36,teal)
@@ -117,3 +107,71 @@ for i,t in enumerate(["通知を申し込む","商品が再入荷","メールが
     if i<2:
         label(x+375,108,"→",39)
 save("notify")
+
+
+start(526)
+for i, (title, caption) in enumerate([
+    ("従来のピラミッド", "各層に何本ずつ書くか"),
+    ("今回の提案", "何から確かめるか"),
+]):
+    x=300+600*i
+    label(x,44,title,36)
+    label(x,99,caption,30,gray)
+    def band(top,bottom,color):
+        pts=[(x + sign*depth*.77,145+depth) for depth,sign in
+             [(top,-1),(top,1),(bottom,1),(bottom,-1)]]
+        d.polygon([(int(a*2),2*b) for a,b in pts],color)
+    if i==0:
+        band(0,144,mint)
+        band(150,241,"#C5D9DE")
+        band(247,350,navy)
+        label(x,244,"E2E",32)
+        label(x,339,"結合テスト",32)
+        label(x,440,"単体テスト",38,white)
+    else:
+        band(0,210,mint)
+        band(216,350,teal)
+        label(x,274,"② 単体",32)
+        label(x,320,"条件を網羅",31)
+        label(x,395,"① E2E",38,white)
+        label(x,453,"業務の振る舞いを確認",34,white)
+save("compare-order")
+
+start(483)
+for j,t in enumerate(["商品を選ぶ","カートに追加","注文を確定","履歴を開く"]):
+    label(315+j*247,51,t,32)
+for i in range(4):
+    y=105+94*i
+    label(100,y+32,["商品ページ","カート","注文処理","注文履歴"][i],30,navy)
+    for j,t in enumerate(["商品名","数量","注文番号","購入した商品"]):
+        x=195+j*247
+        rect(x,y,239,73,teal if i==j else mint if i>j else "#E5EAEE")
+        if j<=i:
+            label(x+119,y+34,t,31,white if j==i else navy)
+save("grow-checkout")
+
+start(354)
+label(600,46,"「お一人様1個まで」。もう一度注文できる？",38)
+for i, (rule, result) in enumerate([("1回の注文につき1個","もう1個買える"),("期間中、1人につき1個","もう買えない")]):
+    y=109+i*120
+    rect(30,y,458,90,navy)
+    label(259,y+43,rule,33,white)
+    label(640,y+43,"1個購入後 →",32,gray)
+    rect(796,y,374,90,mint)
+    label(983,y+43,result,37,teal)
+save("second-order")
+
+start(381)
+for i,(t,c) in enumerate([("条件の数",gray),("組み合わせ",navy),("ボタンの状態",teal)]):
+    label(164,76+i*111,t,35,c)
+for j,n in enumerate([3,5,8,10]):
+    x=325+j*217
+    for i,t in enumerate([str(n),f"{2**n:,}通り","2通り"]):
+        rect(x,32+i*111,201,90,[white,navy,mint][i])
+        label(x+100,74+i*111,t,35,[navy,white,teal][i])
+save("growing-inputs")
+
+start(370)
+product(28,True,status="初回　・　在庫あり")
+product(618,False,status="購入済み　・　在庫あり")
+save("after-purchase")
