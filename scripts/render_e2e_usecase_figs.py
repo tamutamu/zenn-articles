@@ -201,23 +201,25 @@ for i, (a, b) in enumerate([("要件・ユースケース", "ステップの実�
     box(690, y, 480, 58, b, mint, teal, 30)
 save("usecase-ai")
 
-# Development flow for one use case
-start(610)
-for x, s in [(210, "段階"), (555, "作るもの"), (945, "書くテスト")]:
-    label(x, 32, s, 27, gray)
+# Development flow for one use case, with the expense example
+start(520)
+label(490, 32, "作るもの", 27, gray)
+label(985, 32, "テスト", 27, gray)
 for i, (name, make, test, bg, fg) in enumerate([
-    ("決める", "流れと業務ルールを洗い出す", "まだ書かない", white, gray),
-    ("基本フロー", "1ステップずつ", "E2E 1本を伸ばす", teal, white),
-    ("代替・例外フロー", "1つずつ", "E2Eを1本ずつ足す", teal, white),
-    ("条件の網羅", "見つかった誤りを直す", "コンポーネント 96通り", mint, teal),
-    ("完了", "次のユースケースへ", "全部流して通す", white, navy),
+    ("基本", ["申請 → 承認 → 結果の確認", "1ステップずつ作る"], ["1本のE2Eを", "伸ばしていく"], teal, white),
+    ("代替・例外", ["差し戻し、上限超え", "1つずつ作る"], ["別のE2Eを", "1本ずつ足す"], teal, white),
+    ("条件", ["承認ボタンの96通り", "誤りがあれば直す"], ["単体テストで", "全部通す"], mint, teal),
 ]):
-    y = 62+i*108
-    d.ellipse((2*24, 2*(y+20), 2*72, 2*(y+68)), navy)
-    label(48, y+42, str(i), 28, white)
-    label(218, y+42, name, 31, navy, 270)
-    box(365, y, 380, 88, make, white, navy, 27)
-    box(765, y, 405, 88, test, bg, fg, 31)
+    y = 62+i*152
+    label(105, y+36, f"手順{i+1}", 36)
+    label(105, y+86, name, 28, gray)
+    box(215, y, 550, 124, "", white)
+    label(490, y+40, make[0], 33)
+    label(490, y+88, make[1], 26, gray)
+    label(800, y+62, "→", 38)
+    box(835, y, 330, 124, "", bg)
+    label(1000, y+38, test[0], 31, fg)
+    label(1000, y+84, test[1], 31, fg)
 save("usecase-flow")
 
 # Horizontal layers versus vertical steps
