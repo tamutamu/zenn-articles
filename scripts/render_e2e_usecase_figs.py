@@ -163,10 +163,10 @@ board("board-5", "96通りを通した", five, [5], flows+["単体　承認ボ�
 
 # What a coverage figure does and does not tell
 start(400)
-label(600, 38, "カバレッジ", 30, gray)
+label(600, 38, "行カバレッジ", 30, gray)
 box(60, 70, 1080, 84, "", empty)
 box(60, 70, 918, 84, "85%", teal, white, 42)
-for x, head, body, bg, fg in [(60, "わかること", "コードの85%が実行された", mint, teal),
+for x, head, body, bg, fg in [(60, "わかること", "85%の行が実行された", mint, teal),
                               (620, "わからないこと", "経費を申請して、承認されるか", pink, rust)]:
     label(x+260, 208, head, 28, gray)
     box(x, 240, 520, 120, body, bg, fg, 33)
@@ -177,7 +177,7 @@ start(440)
 for i, (q, a, bg, fg) in enumerate([
     ("利用者の仕事が、最後まで通るか", "E2Eテスト", teal, white),
     ("条件の組み合わせが多く、画面では試しきれない", "単体テスト", mint, teal),
-    ("画面を動かせばわかる", "単体テストは書かない", empty, gray),
+    ("E2Eで確認でき、単体テストを足す理由もない", "単体は書かない", empty, gray),
 ]):
     y = 24+i*136
     box(30, y, 730, 112, q, white, navy, 31)
