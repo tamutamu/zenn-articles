@@ -160,3 +160,39 @@ for i, title in enumerate(["申請ができた", "承認ができた", "確認�
     board(f"board-{i+1}", title, three, [i], grow[:i+1], 1)
 board("board-4", "差し戻しと上限超えができた", five, [3, 4], flows, 2)
 board("board-5", "96通りを通した", five, [5], flows+["単体　承認ボタンの96通り"], 1)
+
+# What a coverage figure does and does not tell
+start(400)
+label(600, 38, "カバレッジ", 30, gray)
+box(60, 70, 1080, 84, "", empty)
+box(60, 70, 918, 84, "85%", teal, white, 42)
+for x, head, body, bg, fg in [(60, "わかること", "コードの85%が実行された", mint, teal),
+                              (620, "わからないこと", "経費を申請して、承認されるか", pink, rust)]:
+    label(x+260, 208, head, 28, gray)
+    box(x, 240, 520, 120, body, bg, fg, 33)
+save("coverage")
+
+# Which test to write, by purpose
+start(440)
+for i, (q, a, bg, fg) in enumerate([
+    ("利用者の仕事が、最後まで通るか", "E2Eテスト", teal, white),
+    ("条件の組み合わせが多く、画面では試しきれない", "単体テスト", mint, teal),
+    ("画面を動かせばわかる", "単体テストは書かない", empty, gray),
+]):
+    y = 24+i*136
+    box(30, y, 730, 112, q, white, navy, 31)
+    label(795, y+54, "→", 40)
+    box(830, y, 340, 112, a, bg, fg, 31)
+save("purpose")
+
+# What survives a rebuild
+start(420)
+for ox, title in [(30, "作り直す前"), (680, "作り直した後")]:
+    after = ox > 30
+    label(ox+245, 36, title, 32)
+    box(ox, 70, 490, 92, "E2E　申請 → 承認 → 確認", teal, white, 32)
+    box(ox, 180, 490, 92, "新しい中身" if after else "中身のコード", navy, white, 32)
+    box(ox, 290, 490, 92, "書き直し" if after else "中身に密着した単体テスト", pink if after else mint, rust if after else navy, 32)
+label(600, 114, "そのまま", 27, teal)
+label(600, 152, "→", 40, teal)
+save("rebuild")
