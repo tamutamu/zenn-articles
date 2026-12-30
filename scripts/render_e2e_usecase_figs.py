@@ -31,9 +31,9 @@ def save(name):
     im.resize((1200, im.height//2), Image.Resampling.LANCZOS).save(out / (name+".png"))
 
 
-# One E2E test grows with each feature
+# One E2E test grows with each step
 start(450)
-label(150, 45, "できた機能", 28, gray)
+label(150, 45, "できたステップ", 28, gray)
 label(740, 45, "同じ一本のE2Eテスト", 28, gray)
 steps = ["申請する", "課長が承認する", "結果を見る"]
 for r, name in enumerate(["① 申請", "② 承認", "③ 結果の確認"]):
@@ -194,9 +194,76 @@ for x in (938, 982):
     d.ellipse((2*(x-8), 2*50, 2*(x+8), 2*66), white)
 d.line([(2*960, 2*20), (2*960, 2*6)], teal, 8)
 label(960, 148, "AIが作る", 28)
-for i, (a, b) in enumerate([("要件・ユースケース", "機能の実装"), ("振る舞い", "E2Eテストの続き"), ("業務ルール", "96通りの自動テスト")]):
+for i, (a, b) in enumerate([("要件・ユースケース", "ステップの実装"), ("振る舞い", "E2Eテストの続き"), ("業務ルール", "96通りの自動テスト")]):
     y = 184+i*70
     box(30, y, 480, 58, a, white, navy, 30)
     label(600, y+27, "→", 40)
     box(690, y, 480, 58, b, mint, teal, 30)
 save("usecase-ai")
+
+# Development flow for one use case
+start(610)
+for x, s in [(210, "段階"), (555, "作るもの"), (945, "書くテスト")]:
+    label(x, 32, s, 27, gray)
+for i, (name, make, test, bg, fg) in enumerate([
+    ("決める", "流れと業務ルールを洗い出す", "まだ書かない", white, gray),
+    ("基本フロー", "1ステップずつ", "E2E 1本を伸ばす", teal, white),
+    ("代替・例外フロー", "1つずつ", "E2Eを1本ずつ足す", teal, white),
+    ("条件の網羅", "見つかった誤りを直す", "コンポーネント 96通り", mint, teal),
+    ("完了", "次のユースケースへ", "全部流して通す", white, navy),
+]):
+    y = 62+i*108
+    d.ellipse((2*24, 2*(y+20), 2*72, 2*(y+68)), navy)
+    label(48, y+42, str(i), 28, white)
+    label(218, y+42, name, 31, navy, 270)
+    box(365, y, 380, 88, make, white, navy, 27)
+    box(765, y, 405, 88, test, bg, fg, 31)
+save("usecase-flow")
+
+# Horizontal layers versus vertical steps
+start(500)
+for ox, title, result, vertical in [(20, "層で分けて作る", "E2Eを1段も伸ばせない", False),
+                                    (620, "ステップで分けて作る", "E2Eを1段伸ばせる", True)]:
+    label(ox+280, 34, title, 32)
+    for c, s in enumerate(["申請", "承認", "結果の確認"]):
+        label(ox+202+c*150, 88, s, 26, gray)
+    for r, layer in enumerate(["画面", "バックエンド", "保存"]):
+        y = 116+r*96
+        label(ox+60, y+40, layer, 20 if len(layer) > 4 else 26, navy, 124)
+        for c in range(3):
+            on = c == 0 if vertical else r == 0
+            box(ox+132+c*150, y, 140, 82, "作った" if on else "", teal if on else empty, white, 27)
+    label(ox+280, 450, result, 33, teal if vertical else rust)
+save("usecase-slice")
+
+# Basic, alternative and exception flows
+start(420)
+for r, (name, note, flow) in enumerate([
+    ("基本フロー", "8万円", ["申請", "承認", "結果の確認"]),
+    ("代替フロー", "8万円", ["申請", "差し戻し", "再申請", "承認", "結果の確認"]),
+    ("例外フロー", "12万円", ["申請", "課長は承認できない"]),
+]):
+    y = 24+r*132
+    label(120, y+32, name, 32, rust if r == 2 else navy)
+    label(120, y+74, note, 26, gray)
+    x = 240
+    for i, s in enumerate(flow):
+        w = 330 if len(s) > 6 else 156
+        new = r > 0 and s not in ("申請", "承認", "結果の確認")
+        box(x, y+8, w, 84, s, teal if r == 0 else (pink if r == 2 else navy) if new else mint,
+            white if r == 0 or (new and r == 1) else rust if new else navy, 27)
+        x += w
+        if i < len(flow)-1:
+            label(x+18, y+48, "→", 28)
+            x += 36
+save("usecase-branch")
+
+# How the E2E tests are used after development
+start(400)
+for ox, title, on, note in [(20, "変更したとき", 3, "既存の流れが壊れていないか"), (620, "デプロイした直後", 1, "その環境で動くか")]:
+    label(ox+280, 34, title, 34)
+    for i, s in enumerate(["重要な基本フロー", "ほかの基本フロー", "代替・例外フロー"]):
+        go = i < on
+        box(ox+50, 70+i*82, 460, 68, s, teal if go else empty, white if go else "#8693A0", 30)
+    label(ox+280, 350, note, 29, gray)
+save("usecase-after")
