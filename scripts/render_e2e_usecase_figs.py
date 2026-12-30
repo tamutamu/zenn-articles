@@ -196,3 +196,17 @@ for ox, title in [(30, "作り直す前"), (680, "作り直した後")]:
 label(600, 114, "そのまま", 27, teal)
 label(600, 152, "→", 40, teal)
 save("rebuild")
+
+# The pyramid read from the bottom, in the order the tests are written
+start(600)
+cx, top, bottom, half = 600, 14, 586, 560
+for y0, y1, bg, fg, texts in [
+    (14, 250, mint, navy, [(140, "③ 単体テスト", 31), (184, "条件を全部通す", 27), (224, "最後の砦", 31)]),
+    (258, 416, "#2F8579", white, [(314, "② E2Eテスト", 34), (366, "枝分かれした流れを通す", 31)]),
+    (424, 586, teal, white, [(480, "① E2Eテスト", 38), (536, "いちばん普通の流れを通す", 35)]),
+]:
+    a, b = [half*(y-top)/(bottom-top) for y in (y0, y1)]
+    d.polygon([(2*(cx-a), 2*y0), (2*(cx+a), 2*y0), (2*(cx+b), 2*y1), (2*(cx-b), 2*y1)], bg)
+    for y, t, n in texts:
+        label(cx, y, t, n, fg, 2*half*(y-n/2-top)/(bottom-top))
+save("pyramid")
