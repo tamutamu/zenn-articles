@@ -103,3 +103,42 @@ for i,(a,b) in enumerate([("業務要件","受入判断"),("設計","システ�
 block(700,365,680,"実装 ＋ 部品の自動テスト ＋ 結合確認",red,white,32)
 block(700,498,1290,"E2E　　 受入例を決める　 →　 変更のたびに試す　 →　 全機能で確認",blue,white,32)
 save("new-v")
+
+start(462)
+for i, row in enumerate([
+    ["実験", "DBの保存額", "期待した額", "単体", "受入"],
+    ["A", "5,600円", "5,600円", "合格", "合格"],
+    ["B", "5,600円", "5,000円", "合格", "失敗"],
+    ["C", "5,000円", "5,000円", "合格", "合格"],
+]):
+    for j, t in enumerate(row):
+        bg = blue if not i else red if (i,j) in [(1,2),(2,4)] else pale
+        block([115,412,780,1070,1275][j], 70+i*106, [150,340,340,182,182][j],
+              t, bg, ink if bg==pale else white, 38)
+save("verdict")
+
+start(470)
+for i,(who,action,goal) in enumerate([
+    ("業務担当者", "受入基準を決める", "保存額は5,000円"),
+    ("AI とレビュアー", "テストを作り、承認", "入力・観測先・期待値を固定"),
+    ("実装エージェント", "実装と単体テストを修正", "失敗したら、再び修正"),
+    ("CI とレビュアー", "承認済みの版で再実行", "設計と結果を見て合否判定"),
+]):
+    y = 70+i*108
+    block(195,y,354,who,blue,white,32)
+    label(636,y,action,34)
+    label(895,y,"→",38)
+    label(1150,y,goal,30,blue)
+save("review")
+
+start(375)
+for i,t in enumerate(["受入テスト","注文API","SQLite"]):
+    block(206+468*i,88,360,t,blue,white,41)
+    if i<2:
+        label(440+468*i,88,"→",45)
+label(440,164,"HTTP",29)
+label(909,164,"書き込み",29)
+line([(1142,142),(1142,232),(206,232),(206,142)],blue,5)
+label(206,157,"↑",50,blue)
+label(700,307,"APIを停止し、別の接続で保存額を読む",39,blue)
+save("scope-api")
